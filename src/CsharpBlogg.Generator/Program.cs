@@ -18,8 +18,8 @@ FolderSetup.CopyDirectory(siteConfig.ResourceFolder, Path.Combine(siteConfig.Out
 
 var posts = ContentReader.LoadContent<Post>(siteConfig.PostFolderPath);
 var pages = ContentReader.LoadContent<Page>(siteConfig.PageFolderPath);
-
 var siteContent = new SiteContent(siteConfig, posts, pages);
+//var tags = TagConverter.ConvertTagToHtml<Tag>(siteContent.AllTags);
 
 ContentConverter.WriteContentToHtml(siteContent);
 
