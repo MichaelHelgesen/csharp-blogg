@@ -238,7 +238,7 @@ th, td {
 }
 
 /* ARTICLE */
-/*
+
 article {
   display: grid;
   /* 3 kolonner: [venstre margin] [smal lesekolonne] [høyre margin] */
@@ -247,22 +247,44 @@ article {
     min(65ch, 100% - 2rem) 
     1fr;
 }
-*/
+
 /* Legg ALT innhold i den smale, sentrerte lesekolonnen som standard */
-/*
+
 article > * {
   grid-column: 2;
 }
-*/
+
 /* La <pre> (og eventuelt store bilder) bryte ut til en bredere boks */
-/*
+
 article > div:has(pre) {
   grid-column: 1 / -1; /* Spenner over alle kolonnene */
   width: 100%;
-  max-width: 900px;    /* Maks bredde på kodeboksen */
+  max-width: 14000px;    /* Maks bredde på kodeboksen */
   margin: 1.5rem auto; /* Sentrerer kodeboksen */
 }
-*/
-*/
+
 /* END ARTICLE */
 
+/* TAGLIST */
+ul.taglist {
+	list-style-type: none; 
+	display: flex; 
+	gap: 0.5rem; 
+	margin: 0; 
+	padding: 0;
+}
+
+ul.taglist li {
+	background-color: #6c757d; 
+	font-size: 0.875rem; 
+	color: #ffffff; 
+	padding: 0.25rem 0.5rem; 
+	border-radius: 0.25rem;
+}
+
+ul.taglist a {
+	text-decoration: none;
+	color: white;
+}
+
+/* END TAGLIST*/

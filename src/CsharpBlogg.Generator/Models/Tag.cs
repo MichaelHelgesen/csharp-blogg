@@ -1,13 +1,17 @@
+using YamlDotNet.Core;
+
 namespace CsharpBlogg.Generator.Models;
 
-public class Tag : ContentItem
+public class Tag: ContentItem
 {
-    public string TagName { get; set; } = "undefined";
+    //public string TagName { get; set; } = "undefined";
 
-    public override void Normalize()
+    public Tag(string tagName)
     {
-        base.Normalize();
-        TagName = TagName.ToLowerInvariant(); // Gjør alle tags til små bokstaver
+        Title = tagName;
+        Slug = tagName;
+        Template = "tag";
+        Html = "Dette er en tag";
     }
 
 }

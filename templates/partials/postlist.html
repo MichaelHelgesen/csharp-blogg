@@ -1,0 +1,13 @@
+<ul style="list-style-type: none; padding: 0;">
+	{{~ for post in posts  ~}}
+	<li style="margin-bottom: 1rem;">
+		<small style="font-weight: bold;">{{ post.published }}: </small>
+		<h2 style="margin: 0; color: #343a40; padding: 0.5rem 0;">
+			<a style="color: #343a40; text-decoration: none;" href="{{ post.slug }}.html">{{ post.title }}</a>
+		</h2>
+		{{ if post.tags | array.size > 0 }}
+				{{ taglist post.tags }}
+		{{ end }}
+	</li>
+	{{~ end ~}}
+</ul>
