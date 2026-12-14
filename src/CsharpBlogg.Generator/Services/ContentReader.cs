@@ -88,7 +88,6 @@ namespace CsharpBlogg.Generator.Services
 
                     contentItem.Normalize(); // Normaliserer innholdet, f.eks. gjør alle tags til små bokstaver.
 
-                    
 
                     content.Add(contentItem);
                 }

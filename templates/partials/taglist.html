@@ -1,6 +1,6 @@
 {{- tags = $0 -}}
 <ul class="taglist">
 	{{~ for tag in tags ~}}
-		<li><a href="{{ tag }}.html">#{{ tag }}</a></li>
+		<li><a href="{{ tag.slug }}.html">#{{ tag.title }}</a></li>
 	{{~ end ~}}
 </ul>

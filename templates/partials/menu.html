@@ -1,0 +1,8 @@
+{{- pages = $0 | array.sort "menuorder" | array.reverse  -}}
+<ul class="menu">
+	{{~ for page in pages ~}}
+	<li>
+		<a href="{{ page.slug }}.html">{{ page.title }}</a>
+	</li>
+	{{~ end ~}}
+</ul>

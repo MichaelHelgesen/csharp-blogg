@@ -1,3 +1,5 @@
 <header>
-		<a class="header-link" href="{{ basepath }}">{{ title }}</a>
+	<a class="header-link" href="{{ basepath }}">{{ title }}</a>
+	{{~ pages = sitecontent.published_pages | array.sort "published" | array.reverse ~}}
+	{{ menu pages }}
 </header>

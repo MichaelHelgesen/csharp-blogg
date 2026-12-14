@@ -1,10 +1,10 @@
 {{~ posts = [] ~}}
 {{~ for post in sitecontent.published_posts | array.sort "published" | array.reverse ~}}
-  {{~ if post.tags && (post.tags | array.contains contentitem.title) ~}}
+  {{~ if post.tags && (post.tags | array.map "title" | array.contains contentitem.title) ~}}
     {{~ posts = posts | array.add post ~}}
   {{~ end ~}}
 {{~ end ~}}
 
 <h1>Dette er en side for {{ contentitem.title }}</h1>
 
-{{ postlist posts}}
+{{ postlist posts }}

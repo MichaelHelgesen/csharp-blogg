@@ -20,16 +20,7 @@ var posts = ContentReader.LoadContent<Post>(siteConfig.PostFolderPath);
 var pages = ContentReader.LoadContent<Page>(siteConfig.PageFolderPath);
 var siteContent = new SiteContent(siteConfig, posts, pages);
 
-// TODO: Dette blir rekkefølge-sak igjen. Hvis ikke dette står riktig, blir utfallet feil.
-var tags = TagIndex.TagToHtml(siteContent.AllTags);
-
-foreach (var item in tags)
-{
-    siteContent.PublishedSlugs.Add(item);
-    //Console.WriteLine(item.Template);
-}
 ContentConverter.WriteContentToHtml(siteContent);
-
 
 
 return 0;

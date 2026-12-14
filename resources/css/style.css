@@ -167,6 +167,15 @@ p {
 }
 
 /* HEADER */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem;
+  background-color: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+}
+
 .header-link {
   color: var(--text-accent-secondary);
   text-decoration: none;
@@ -288,3 +297,33 @@ ul.taglist a {
 }
 
 /* END TAGLIST*/
+
+/* MENU */
+ul.menu {
+	list-style-type: none; 
+	display: flex; 
+	gap: 1rem; 
+	margin: 0; 
+	padding: 0;
+}
+
+ul.menu li {
+	font-size: 1rem; 
+}
+/* END MENU */
+
+/* BLOCKQUOTE */
+blockquote {
+  border-left: 4px solid var(--accent-primary);
+  margin: 1rem 0;
+  padding-left: 1rem;
+}
+
+blockquote *:first-child {
+  margin: 0;
+}
+
+blockquote *:last-child {
+  margin: 0;
+}
+/* END BLOCKQUOTE */
