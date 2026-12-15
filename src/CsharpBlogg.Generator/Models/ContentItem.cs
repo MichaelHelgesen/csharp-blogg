@@ -1,5 +1,5 @@
+using System.Collections.ObjectModel;
 using CsharpBlogg.Generator.Utilities;
-using Scriban.Syntax;
 namespace CsharpBlogg.Generator.Models;
 
 
@@ -26,15 +26,22 @@ public abstract class ContentItem // Abstrakt: kan ikke instansieres direkte, me
 
     public void SetSlug()
     {
-        if (string.IsNullOrEmpty(Slug))
+        List<string> slugSources = [
+            Slug?? "",
+            Title?? "",
+            Filename
+        ];
+
+        foreach (var slugSource in slugSources)
         {
-            string filenameAsSlug = SlugGenerator.Slug(Filename);
-            Console.WriteLine($"Slug not specified in YAML for {Filename}. Using filename as slug: {filenameAsSlug}");
-            Slug = filenameAsSlug;
+                string slug = SlugGenerator.Slug(slugSource);
+
+                if (!string.IsNullOrEmpty(slug))
+                {
+                    Slug = slug;
+                    return;
+                }
         }
-        else
-        {
-            Slug = SlugGenerator.Slug(Slug); // Kjør SlugConverter på slug som er angitt i YAML, for å sikre at den er gyldig.
-        }
+        throw new InvalidOperationException($"Ingen gyldig slug ble generert for {Filename} {Title}");
     }
 }
