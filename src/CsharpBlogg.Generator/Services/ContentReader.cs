@@ -76,18 +76,11 @@ namespace CsharpBlogg.Generator.Services
 
                     contentItem.SetSlug(); // Setter slug, enten fra YAML eller fra filnavnet.)
 
-                    if (string.IsNullOrEmpty(contentItem.Slug))
-                    {
-                       // Console.WriteLine($"Filename {file.Name} with title {contentItem.Title} could not be converted to a slug. Skipping this file.");
-                        continue; // Hvis filnavnet ikke kan konverteres til en slug, hopp over denne filen.
-                    }
-
                     contentItem.FilePath = file.FullName; // Setter filbanen til innholdet.
 
                     //contentItem.DefineTemplate(parentDirectory); // Setter template, enten fra YAML eller default.
 
                     contentItem.Normalize(); // Normaliserer innholdet, f.eks. gjør alle tags til små bokstaver.
-
 
                     content.Add(contentItem);
                 }

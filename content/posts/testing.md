@@ -1,78 +1,164 @@
 ---
 published: 2026-12-15
 title: Testing av metoder
+tags: [ssg-prosjekt, csharp, testing]
 ---
-> [!Tip]
-> dfs
-Oppsummering
-Hele økten følger din første reise inn i testing i C# med xUnit på CsharpBlogg.Generator (etter en kort start i Node). Den går fra overordnet testfilosofi og prosjektstruktur til å bygge, feilsøke, rydde opp og fullføre testklassen SlugGeneratorTests.
+**Etter å ha laget to enkle testfiler av metoder i bloggprosjektet mitt innser jeg hvor nyttig og viktig det er. I tillegg til å finne feil, var det lettere å finne mangler og edge-cases i koden.**
 
-Grunnlag, struktur og oppstart: Du lærte Arrange – Act – Assert, testpyramiden (enhetstester nederst, deretter integrasjons- og ende-til-ende-tester) og hvorfor tester bør ligge i et eget prosjekt ved siden av src (for eksempel tests/CsharpBlogg.Generator.Tests/) knyttet sammen i en .sln / .slnx i roten. Du fikk på plass prosjektreferanse fra testprosjektet til generatoren, løste dotnet run --project ved flere prosjekter og oppdaget at malens tomme UnitTest1.Test1 kjørte før egen testfil var på plass.
+I .NET er xUnit det mest utbredte og populære rammeverket for testing av kode. Jeg har lite erfaring med testing generelt, så jeg måtte begynne helt på bunn.
 
-Iterasjon og regeloppdeling i SlugGeneratorTests: Du begynte med én [Theory] som blandet flere mellomrom- og trim-tilfeller, prøvde å dele opp i flere [Fact]-metoder (hvor du mistet varianter og kalte testen uten å kalle SlugGenerator i ett forsøk), og landet til slutt på en struktur der hver testmetode representerer én regel og [Theory] med [InlineData] brukes for varianter av samme regel.
+## Installasjon
 
-Designvalg og ferdig testklasse: Underveis ble flere skjulte antakelser synlige: at valg av slug-grunnlag (YAML, tittel eller filnavn) hører hjemme utenfor SlugGenerator, hva som skjer når en tittel gir tom slug (for eksempel "???"), hvordan norske bokstaver (æ/ø/å og Æ/Ø/Å) håndteres, og at navngivning bør beskrive regelen fremfor enkeltrader. Til slutt endte du med en ryddig og komplett SlugGeneratorTests-klasse klar for commit.
+Slik jeg forstår det, er det anbefalt å:
 
-Hva spurte jeg om / forsto jeg ikke?
-Grunnleggende tilnærming og oppsett: Du spurte etter en overordnet tilnærming og prinsipper for tidlig testing i C# (med kun kort erfaring fra Node), om testprosjektet skal ligge i /src, og hvordan du oppretter prosjekt, løsning og referanse med dotnet.
+1. Opprette testingen som et eget prosjekt.
+2. Samle hovedprosjektet og testprosjektet i en felles løsning (solution).
+3. Legge til en prosjektreferanse fra testprosjektet til hovedprosjektet.
 
-Kommandoer, stier og prosjektreferanser: Du møtte feil på retning/sti med dotnet add ... reference ... og lurte på hvorfor dotnet run krevde --project etter at testprosjektet kom til.
+Første steg opprettes enkelt med en kommando fra terminalen:
 
-Første test og kjøring: Du prøvde først SlugGeneratorWithSpace og Test1, brukte Arrange som variabelnavn, kalte SlugGenerator(title) som en metode, la forventet verdi i result under //Assert, savnet autofullføring på Assert og så at UnitTest1.Test1 kjørte i stedet for din egen test.
+```xml
+dotnet new xunit -n CsharpBlogg.Generator.Tests -o tests/CsharpBlogg.Generator.Tests
+```
 
-Struktur og sammenslåing av tester: Du spurte om reglene burde deles i [Fact]-metoder, om du burde lage en ny klasse for neste test, og testet med .html på slutten av forventet slug.
+Jeg hadde allerede en `.slnx`-fil, så jeg la enkelt til testprosjektet fra terminalen:
 
-Design- og grensetilfeller underveis:
+```xml
+dotnet sln add tests/CsharpBlogg.Generator.Tests/CsharpBlogg.Generator.Tests.csproj
+```
 
-Du pekte på at manglende tittel fører til bruk av filnavn, og lurte på hvordan det henger sammen med slug-testing.
+Da ser filen slik ut:
 
-Du prøvde en variant av EmptyTitleOrSingleDashToEmptySlug der Assert.Equal sjekket expectedSlug mot "" uten å kalle SlugGenerator.Slug(title), og spurte om rekkefølgen i Assert.Equal / Assert.Empty.
+```xml
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CsharpBlogg.Generator/CsharpBlogg.Generator.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CsharpBlogg.Generator.Tests/CsharpBlogg.Generator.Tests.csproj" />
+  </Folder>
+</Solution>
+```
 
-Du jobbet deg frem til bedre testnavn (som MissingLettersAndNumbersToEmptySlug og UpperCaseToLowerCase) og skilde ut ÆØÅ i egne rader i NorwegianLettersToEnglish fremfor å blande det inn i UpperCaseToLowerCase.
+Tredje steg er å legge til en referanse til hovedprosjektet fra testprosjektet. 
 
-Hva lærte jeg?
-Arrange – Act – Assert: Sett opp data/forventninger, kall metoden, og bekreft utfallet (for eksempel med Assert.Equal(expected, actual) eller Assert.Empty(slug)).
+```xml
+dotnet add tests/CsharpBlogg.Generator.Tests/CsharpBlogg.Generator.Tests.csproj reference src/CsharpBlogg.Generator/CsharpBlogg.Generator.csproj
+```
 
-Testprinsipper og arbeidsvaner:
+Fordelen med dette er blant annet:
 
-Test atferd (hva metoden gir tilbake), ikke intern implementasjon som lett endres ved refaktorering.
+- Én sannhetskilde. Vi kan skrive `using` og bruke metoder fra hovedprosjektet uten å kopiere kode/filer.
+- Kompilering og byggerekkefølge. En referanse forteller at hovedprosjektet skal bygges først, og at testprosjektet skal forholde seg til `.dll`-filen.
+- Enveis avhengighet. Hovedprosjektet trenger ikke å vite noe om testprosjektet.
+- Ikke automatisk fri tilgang. Synlighetsreglene i C# gjelder fortsatt.
 
-Hold testene uavhengige, ha ett tydelig ansvar per test, og ikke jag 100 % dekning på bekostning av det viktigste eller mest feilutsatte.
+## Testoppsettet
 
-En test uten Assert (eller som aldri kaller koden som testes) kan bestå uten å bevise noe; det er verdifullt å se en test feile («bli rød») minst én gang.
+Jeg lærte at testfilene gjerne navngis med navnet på metoden man ønsker å teste.
 
-Å skrive tester avslører uavklarte designvalg og skjulte antakelser (som .html-suffiks i slug, ø -> o vs. æ -> ae / å -> aa, og tom slug ved "???").
+Jeg startet derfor med å opprette `SlugGeneratorTests.cs`. Her testes en metode som konverterer metadata, tittel eller filnavn til en slug.
 
-.NET-struktur og xUnit-mønstre:
+Filen ble etablert som følger:
 
-Legg testprosjektet utenfor src (for eksempel tests/...) i en løsning (.sln / .slnx) med referanse fra tester til produktkode, og speil mappestruktur og klassenavn (SlugGeneratorTests).
+```csharp
+namespace CsharpBlogg.Generator.Tests.Utilities;
+using CsharpBlogg.Generator.Utilities;
 
-Bruk [Fact] for ett konkret tilfelle og [Theory] med [InlineData] for flere varianter av én og samme regel – uten å slå sammen ulike regler til én stor teori.
+public class SlugGeneratorTests
+{
+}
+```
 
-Gi tester navn som beskriver regelen (og ikke bare enkeltradene), og plasser tester for fallback/grunnlag der den logikken faktisk hører hjemme.
+Her ser vi for øvrig eksempel på `using` i testprosjektet, som er tilgjengelig via referansen til hovedprosjektet nevnt i avsnittet over.
 
-Hva må jeg huske på?
-Definer forventet atferd på forhånd: Skriv ned input og forventet output før du koder eller endrer kode, og unngå å kopiere selve implementasjonslogikken inn i testen.
+Deretter leste jeg om testmønsteret "arrange, act, assert", og forskjellene mellom "theory" og "fact".
 
-Sjekk at riktig test faktisk kjører og kan feile: Bekreft at testen oppdages av testkjøreren, fjern eller gi nytt navn til ubrukte maltester, og se at testen feiler når forventet verdi eller atferd brytes.
+### Fact
 
-Unngå overflødige varianter og blandede regler: Fjern rader som ikke tilfører noe nytt, behold kun varianter som gir ny innsikt, og unngå å blande to ulike regler i samme testmetode eller testrad.
+Skal man teste ett fast scenario, så bruker man gjerne "fact". Det er en test uten parametere som alltid sjekker det samme. 
 
-Håndter synlighet, editor-last og stier riktig: Husk InternalsVisibleTo hvis interne klasser skal testes, sjekk at editor/løsning har lastet begge prosjektene ved manglende autofullføring, og bruk relative stier fremfor maskinspesifikke absolutte stier.
+Den er typisk å bruke når det ikke finnes naturlige varianter, eller når en sjekker én spesifikk situasjon (for eksempel UpperCaseToLowerCase).
 
-Dokumenter bevisste valg: Når du lander på en regel (som ø -> o eller håndtering av tom slug), er testen en tydelig dokumentasjon på valget.
+```csharp
+[Fact]
+public void RemoveDoubleDashes()
+{
+    // Arrange
+    string title = "dette--er------en--test";
 
-Sjekkliste for neste test
-[ ] Avklar hvilket ansvar/klasse neste test skal gjelde (for eksempel valg av slug-grunnlag mellom YAML, tittel og filnavn, og hva som skjer når slugen blir tom).
+    // Act
+    var slug = SlugGenerator.Slug(title);
 
-[ ] Lag testklassen i riktig mappe under testprosjektet med navnerom som speiler prosjekt- og mappestrukturen, og med Tests-suffiks.
+    // Assert
+    Assert.Equal("dette-er-en-test", slug);
+}
+```
 
-[ ] Velg [Fact] for enkeltstående tilfeller eller [Theory] med [InlineData] for flere varianter av én regel, og gi metoden et navn som beskriver regelen.
+### Testmønsteret 
 
-[ ] Skriv tydelige Arrange, Act og Assert-deler, der metoden som testes faktisk kalles og resultatet sjekkes med riktig Assert-metode og argumentrekkefølge.
+I eksempelet over ser vi også et eksempel på testmønsteret AAA. 
 
-[ ] Lagre filen, kjør dotnet test (og bekreft testoppføringen/resultatet), se testen bli grønn, og test gjerne at den blir rød med en meningsfull feilmelding før du går videre.
+Man starter med "arrange" eller oppsett. Her gjør man klart det testen trenger, om det er inputdata, avhengigheter/objekter eller forventede verdier.
 
+"Act" er handlingen, selve operasjonen man vil teste.
+
+"Assert" er påstanden eller sjekken som kontrollerer utfallet. Ofte er det en sammenligning (`Assert.Equal(expected, slug)`), men det kan også være en tilstandssjekk som Assert.Empty(slug), Assert.True(...) eller at et unntak blir kastet. Det finnes mange typer.
+
+### Theory 
+
+```csharp
+[Theory]
+[InlineData("Dette er en tittel med mellomrom mellom ord", "dette-er-en-tittel-med-mellomrom-mellom-ord")]
+[InlineData("Tittel   med       mange  mellomrom", "tittel-med-mange-mellomrom")]
+public void MultipleSpacesBetweenWordsToOneDash(string title, string expectedSlug)
+{
+    // Act
+    var slug = SlugGenerator.Slug(title);
+
+    // Assert
+    Assert.Equal(expectedSlug, slug);
+}
+```
+
+"Theory" derimot utfører samme test på flere ulike varianter. Det er en test med parametre (som "inlinedata" vist i eksempelet) som kjører en gang per rad.
+
+I testrapporten dukker hver rad opp som separate kjøringer, noe som gjør det lett å se hvilken variant som eventuelt feiler. 
+
+Derfor er det også en fordel å holde testene uavhengige, med ett tydelig ansvar per test. Ikke jag 100 % dekning på bekostning av det viktigste eller mest feilutsatte.
+
+Oppsummert kan vi si at hver testmetode representerer én regel og [Theory] med [InlineData] brukes for varianter av samme regel.
+
+### Navnekonvensjon
+
+Det er også verdt å nevne navngivningen av testmetodene. Navnet bør beskrive regelen fremfor enkeltrader eller generell handling.
+
+Som for eksempel `MultipleSpacesBetweenWordsToOneDash` fremfor `SpaceToDash` eller `SlugGeneratorWithSpace`
+
+## Hvorfor teste?
+
+Testing gjør koden bedre og mer robust, og ikke minst hjelper deg som programmerer til å finne feil. Det opplevde jeg nesten med en gang.
+
+Underveis ble flere skjulte antakelser synlige: 
+
+- At valg av slug-grunnlag (YAML, tittel eller filnavn) hører hjemme utenfor SlugGenerator.
+- Hva som skjer når en tittel gir tom slug (for eksempel "???")
+- Hvordan norske bokstaver (æ/ø/å og Æ/Ø/Å) håndteres
+
+
+## Hva mer lærte jeg?
+
+- Test atferd (hva metoden gir tilbake), ikke intern implementasjon som lett endres ved refaktorering.
+- En test uten Assert (eller som aldri kaller koden som testes) kan bestå uten å bevise noe; det er verdifullt å se en test feile («bli rød») minst én gang.
+- Å skrive tester avslører uavklarte designvalg og skjulte antakelser (som .html-suffiks i slug, ø -> o vs. æ -> ae / å -> aa, og tom slug ved "???").
+- Definer forventet atferd på forhånd: Skriv ned input og forventet output før jeg koder eller endrer kode, og unngå å kopiere selve implementasjonslogikken inn i testen.
+- Unngå overflødige varianter og blandede regler: Fjern rader som ikke tilfører noe nytt, behold kun varianter som gir ny innsikt, og unngå å blande to ulike regler i samme testmetode eller testrad.
+
+## Begge testfilene
+
+Under følger de to jeg laget, og som nå kan kjøres med kommandoen `dotnet test`.
+
+### SlugGeneratorTests
 
 ```csharp
 namespace CsharpBlogg.Generator.Tests.Utilities;
@@ -175,4 +261,59 @@ public class SlugGeneratorTests
     }
 }
 
+```
+
+### SetSlugTests
+
+```csharp
+namespace CsharpBlogg.Generator.Tests.Utilities;
+using CsharpBlogg.Generator.Models;
+
+public class SetSlugTests
+{
+    [Theory]
+    [InlineData("", "", "")]
+    [InlineData(" ", " ", " ")]
+    [InlineData("--", "--", "--")]
+    [InlineData("???", "???", "???")]
+    [InlineData(null, null, "???")]
+    public void ThrowExceptionIfAllSlugSourceConvertsToEmpty(string? slug, string? title, string filename)
+    {
+        // Arrange
+        var contentItem = new Post
+        {
+            Slug = slug,
+            Title = title,
+            Filename = filename
+        };
+
+        // Act Assert
+        Assert.Throws<InvalidOperationException>(() => contentItem.SetSlug()); 
+    }
+
+    [Theory]
+    [InlineData("slug", "title", "filename", "slug")]
+    [InlineData("", "title", "filename", "title")]
+    [InlineData("", "", "filename", "filename")]
+    [InlineData(null, "title", "filename", "title")]
+    [InlineData(null, null, "filename", "filename")]
+    [InlineData(null, "???", "filename", "filename")]
+    [InlineData("---", "tittel", "filename", "tittel")]
+    public void GenerateSlugInOrder1Slug2Title3Filename(string? slug, string? title, string filename, string expectedSlug)
+    {
+        // Arrange
+        var contentItem = new Post
+        {
+            Slug = slug,
+            Title = title,
+            Filename = filename
+        };
+
+        // Act
+        contentItem.SetSlug();
+
+        // Assert
+        Assert.Equal(expectedSlug, contentItem.Slug);
+    }
+}
 ```
